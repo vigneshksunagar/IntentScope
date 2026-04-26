@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntentScope | Master Interviews Through Behavioral Intelligence</title>
+    <meta name="description" content="AI-powered interview preparation that improves communication, confidence, and technical clarity.">
+    <link rel="stylesheet" href="/style.css">
+    <script src="/components/navbar.js" defer></script>
+    <script src="/components/footer.js" defer></script>
+    <style>
+        .hero {
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(circle at center, var(--surface-color) 0%, var(--bg-color) 100%);
+        }
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .hero h1 {
+            margin-bottom: var(--spacing-sm);
+            background: linear-gradient(135deg, #ffffff 0%, #a1a1aa 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            margin-bottom: var(--spacing-md);
+            font-size: 1.25rem;
+        }
+        .hero-btns {
+            display: flex;
+            gap: var(--spacing-sm);
+            justify-content: center;
+        }
+        .features-preview, .methodology-preview {
+            background-color: var(--bg-color);
+        }
+        .section-header {
+            text-align: center;
+            margin-bottom: var(--spacing-lg);
+        }
+        .feature-card {
+            text-align: left;
+        }
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background-color: var(--surface-hover);
+            border-radius: var(--border-radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: var(--spacing-sm);
+            color: var(--accent-color);
+        }
+        .cta-section {
+            background-color: var(--surface-color);
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <custom-navbar></custom-navbar>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="section hero animate-fade-in">
+            <div class="container hero-content">
+                <h1>Master Interviews Through Behavioral Intelligence</h1>
+                <p>AI-powered interview preparation that improves communication, confidence, and technical clarity. Decode interviewer expectations and strengthen your responses.</p>
+                <div class="hero-btns">
+                    <a href="/analysis" class="btn btn-primary">Start Analysis</a>
+                    <a href="/methodology" class="btn btn-secondary">View Methodology</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Platform Explanation / Features Preview -->
+        <section class="section features-preview">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Engineered for Excellence</h2>
+                    <p>Go beyond simple grammar checks. We analyze the intent and impact of your words.</p>
+                </div>
+                <div class="grid grid-cols-3">
+                    <div class="card feature-card">
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                        </div>
+                        <h3>Behavioral Intelligence</h3>
+                        <p>Receive deep insights into how your personality and confidence translate in high-stakes environments.</p>
+                    </div>
+                    <div class="card feature-card">
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4l3 3"></path></svg>
+                        </div>
+                        <h3>Intent Detection</h3>
+                        <p>Understand exactly what the interviewer is trying to uncover beneath the surface of the question.</p>
+                    </div>
+                    <div class="card feature-card">
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+                        </div>
+                        <h3>Technical Clarity</h3>
+                        <p>Ensure your complex technical explanations remain concise, structured, and easily digestible.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="section cta-section">
+            <div class="container">
+                <h2>Ready to transform your interview performance?</h2>
+                <p style="margin-bottom: var(--spacing-md);">Join top candidates landing roles at industry-leading enterprises.</p>
+                <a href="/analysis" class="btn btn-primary">Try IntentScope Now</a>
+            </div>
+        </section>
+    </main>
+
+    <custom-footer></custom-footer>
+    <script src="/script.js"></script>
+</body>
+</html>

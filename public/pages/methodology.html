@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntentScope | Methodology</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/components/navbar.js" defer></script>
+    <script src="/components/footer.js" defer></script>
+    <style>
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 2px;
+            background-color: var(--border-color);
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -1px;
+        }
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            background-color: inherit;
+            width: 50%;
+        }
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            right: -8px;
+            background-color: var(--bg-color);
+            border: 4px solid var(--accent-color);
+            top: 15px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+        .left {
+            left: 0;
+        }
+        .right {
+            left: 50%;
+        }
+        .right::after {
+            left: -8px;
+        }
+        .timeline-content {
+            padding: var(--spacing-md);
+            background-color: var(--surface-color);
+            position: relative;
+            border-radius: var(--border-radius-md);
+            border: 1px solid var(--border-color);
+        }
+        @media screen and (max-width: 600px) {
+            .timeline::after {
+                left: 31px;
+            }
+            .timeline-item {
+                width: 100%;
+                padding-left: 70px;
+                padding-right: 25px;
+            }
+            .timeline-item::after {
+                left: 23px;
+            }
+            .right {
+                left: 0%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <custom-navbar></custom-navbar>
+
+    <main>
+        <section class="section animate-fade-in">
+            <div class="container">
+                <div style="text-align: center; max-width: 800px; margin: 0 auto var(--spacing-xl);">
+                    <h1>Our AI Methodology</h1>
+                    <p>Discover how the Gemini reasoning engine powers our deep behavioral intelligence.</p>
+                </div>
+
+                <div class="timeline">
+                    <div class="timeline-item left">
+                        <div class="timeline-content">
+                            <h3>1. Input Parsing</h3>
+                            <p>We contextualize your response against the specific requirements of the job role, industry norms, and experience level expectations.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item right">
+                        <div class="timeline-content">
+                            <h3>2. Interview Intent Detection</h3>
+                            <p>The AI determines the subtext of the interviewer's question. What core competency are they truly testing?</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item left">
+                        <div class="timeline-content">
+                            <h3>3. Behavioral Profiling</h3>
+                            <p>Your language is analyzed for markers of leadership, ownership, accountability, and emotional intelligence.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item right">
+                        <div class="timeline-content">
+                            <h3>4. Communication Analysis</h3>
+                            <p>We evaluate structural clarity, measuring how effectively you guide the listener from problem statement to measurable impact (STAR format).</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item left">
+                        <div class="timeline-content">
+                            <h3>5. Gemini Reasoning Flow</h3>
+                            <p>Using Google's advanced Gemini intelligence, all components are synthesized into actionable scores, immediate weaknesses to fix, and an idealized response structure.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <custom-footer></custom-footer>
+</body>
+</html>

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntentScope | Interview Analysis</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/components/navbar.js" defer></script>
+    <script src="/components/footer.js" defer></script>
+    <style>
+        .analysis-header {
+            margin-bottom: var(--spacing-lg);
+            text-align: center;
+            padding: var(--spacing-md) 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .analysis-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: var(--spacing-xs);
+            background: linear-gradient(135deg, #ffffff 0%, #a1a1aa 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .analysis-container {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: var(--spacing-lg);
+            align-items: start;
+        }
+        @media (max-width: 992px) {
+            .analysis-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        .form-panel {
+            position: sticky;
+            top: 100px;
+            background: rgba(26, 26, 26, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-sm);
+        }
+        .results-wrapper {
+            position: relative;
+            min-height: 500px;
+        }
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            min-height: 500px;
+            text-align: center;
+            color: var(--text-secondary);
+            border: 1px dashed rgba(255, 255, 255, 0.15);
+            border-radius: var(--border-radius-md);
+            background: rgba(255, 255, 255, 0.01);
+            transition: opacity var(--transition-normal);
+        }
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: var(--spacing-sm);
+            opacity: 0.5;
+        }
+        .results-panel {
+            display: none;
+            opacity: 0;
+            transition: opacity var(--transition-normal);
+        }
+        .results-panel.visible {
+            display: block;
+            opacity: 1;
+        }
+        .score-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-md);
+        }
+        .score-card {
+            text-align: center;
+            background: linear-gradient(180deg, var(--surface-color) 0%, rgba(26,26,26,0.5) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .score-value {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-xs);
+            text-shadow: 0 0 20px rgba(75, 123, 236, 0.3);
+        }
+        .insight-card {
+            margin-bottom: var(--spacing-sm);
+            border-left: 3px solid transparent;
+            background: var(--surface-color);
+        }
+        .insight-card.intent { border-left-color: #9b59b6; }
+        .insight-card.technical { border-left-color: #3498db; }
+        .insight-card.weakness { border-left-color: #e74c3c; }
+        .insight-card.improvement { border-left-color: #f1c40f; }
+        .insight-card.ideal { 
+            border-left-color: #2ecc71; 
+            background: linear-gradient(90deg, rgba(46, 204, 113, 0.05) 0%, transparent 100%);
+        }
+        .insight-card.next { border-left-color: #95a5a6; }
+        
+        .insight-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: var(--spacing-sm);
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .insight-card p {
+            font-size: 1rem;
+            color: #d1d5db;
+            line-height: 1.7;
+        }
+        #loadingSpinner {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            width: 100%;
+        }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255,255,255,0.05);
+            border-radius: 50%;
+            border-top-color: var(--accent-color);
+            border-right-color: var(--accent-hover);
+            animation: spin 1s ease-in-out infinite;
+            margin: 0 auto var(--spacing-md);
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .error-message {
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid rgba(255, 107, 107, 0.2);
+            padding: var(--spacing-sm);
+            border-radius: var(--border-radius-sm);
+            margin-bottom: var(--spacing-md);
+            display: none;
+            font-size: 0.9rem;
+        }
+        .badge-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .badge {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: #ff6b6b;
+            padding: 0.4rem 0.8rem;
+            border-radius: var(--border-radius-sm);
+            font-size: 0.85rem;
+            font-weight: 500;
+            border: 1px solid rgba(231, 76, 60, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <custom-navbar></custom-navbar>
+
+    <main class="section">
+        <div class="container">
+            <div class="analysis-header animate-fade-in">
+                <h1>Behavioral Analysis Engine</h1>
+                <p>Submit your response. Our AI will decode your communication patterns in seconds.</p>
+            </div>
+
+            <div class="analysis-container">
+                <!-- Form Panel -->
+                <div class="card form-panel animate-fade-in">
+                    <form id="analysisForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="jobRole">Job Role</label>
+                                <select id="jobRole" class="form-control" required>
+                                    <option value="" disabled selected>Select a role...</option>
+                                    <option value="Software Engineer">Software Engineer</option>
+                                    <option value="Product Manager">Product Manager</option>
+                                    <option value="Data Scientist">Data Scientist</option>
+                                    <option value="UX/UI Designer">UX/UI Designer</option>
+                                    <option value="Marketing Professional">Marketing Professional</option>
+                                    <option value="Sales / Account Executive">Sales / Account Executive</option>
+                                    <option value="HR / Talent Acquisition">HR / Talent Acquisition</option>
+                                    <option value="Finance / Accounting">Finance / Accounting</option>
+                                    <option value="Operations / Strategy">Operations / Strategy</option>
+                                    <option value="Consultant">Consultant</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="experienceLevel">Experience</label>
+                                <select id="experienceLevel" class="form-control" required>
+                                    <option value="" disabled selected>Select level...</option>
+                                    <option value="Junior">Junior</option>
+                                    <option value="Mid-Level">Mid-Level</option>
+                                    <option value="Senior">Senior</option>
+                                    <option value="Lead/Manager">Lead / Manager</option>
+                                    <option value="Executive">Executive</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="industry">Target Industry</label>
+                            <select id="industry" class="form-control" required>
+                                <option value="" disabled selected>Select an industry...</option>
+                                <option value="Technology / Software">Technology / Software</option>
+                                <option value="Finance / Banking">Finance / Banking</option>
+                                <option value="Healthcare / Medical">Healthcare / Medical</option>
+                                <option value="E-commerce / Retail">E-commerce / Retail</option>
+                                <option value="Education / EdTech">Education / EdTech</option>
+                                <option value="Manufacturing / Logistics">Manufacturing / Logistics</option>
+                                <option value="Media / Entertainment">Media / Entertainment</option>
+                                <option value="Consulting / Professional Services">Consulting / Professional Services</option>
+                                <option value="Government / Non-Profit">Government / Non-Profit</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="interviewQuestion">Interview Question</label>
+                            <textarea id="interviewQuestion" class="form-control" placeholder="Type the exact question you were asked..." minlength="10" maxlength="1000" required style="min-height: 80px;"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="candidateAnswer">Your Response</label>
+                            <textarea id="candidateAnswer" class="form-control" placeholder="Transcribe your exact answer or planned response here..." minlength="15" maxlength="3000" required style="min-height: 180px;"></textarea>
+                        </div>
+                        
+                        <div class="error-message" id="errorMessage"></div>
+                        
+                        <div style="display: flex; gap: var(--spacing-sm); margin-top: var(--spacing-md);">
+                            <button type="submit" class="btn btn-primary" style="flex: 2; font-weight: 600;">Initialize Analysis</button>
+                            <button type="button" class="btn btn-secondary" id="clearBtn" style="flex: 1;">Reset</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Results Area -->
+                <div class="results-wrapper">
+                    <!-- Empty State -->
+                    <div class="empty-state" id="emptyState">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="9" y1="3" x2="9" y2="21"></line>
+                            <path d="M13 8h4"></path>
+                            <path d="M13 12h4"></path>
+                            <path d="M13 16h4"></path>
+                        </svg>
+                        <h3>Awaiting Input</h3>
+                        <p style="font-size: 0.95rem; margin-top: 8px; max-width: 300px;">Fill out the form on the left to generate your comprehensive intelligence report.</p>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div id="loadingSpinner">
+                        <div class="spinner"></div>
+                        <h3 style="color: var(--text-primary); margin-bottom: 8px;">Processing Response...</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.95rem;">Evaluating structure, confidence, and technical clarity against enterprise standards.</p>
+                    </div>
+
+                    <!-- Results Panel -->
+                    <div class="results-panel" id="resultsPanel">
+                        <div class="score-grid">
+                            <div class="card score-card">
+                                <div class="score-value"><span id="resCommScore">0</span><span style="font-size: 1.25rem; color: var(--text-secondary);">/100</span></div>
+                                <div class="form-label" style="text-transform: uppercase; letter-spacing: 0.05em;">Communication</div>
+                            </div>
+                            <div class="card score-card">
+                                <div class="score-value"><span id="resConfScore">0</span><span style="font-size: 1.25rem; color: var(--text-secondary);">/100</span></div>
+                                <div class="form-label" style="text-transform: uppercase; letter-spacing: 0.05em;">Confidence</div>
+                            </div>
+                        </div>
+
+                        <div class="card insight-card intent">
+                            <div class="insight-header">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9b59b6" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4l3 3"></path></svg>
+                                Interviewer Intent
+                            </div>
+                            <p id="resIntent">...</p>
+                        </div>
+
+                        <div class="card insight-card technical">
+                            <div class="insight-header">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3498db" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                                Technical Clarity
+                            </div>
+                            <p id="resTechnical">...</p>
+                        </div>
+
+                        <div class="card insight-card weakness">
+                            <div class="insight-header">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e74c3c" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                                Identified Weaknesses
+                            </div>
+                            <div class="badge-list" id="resWeaknesses">
+                                <!-- Badges will be injected here -->
+                            </div>
+                        </div>
+
+                        <div class="card insight-card improvement">
+                            <div class="insight-header">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f1c40f" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                                Suggested Improvement
+                            </div>
+                            <p id="resImprovement">...</p>
+                        </div>
+
+                        <div class="card insight-card ideal">
+                            <div class="insight-header">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2ecc71" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                                Ideal Response Structure
+                            </div>
+                            <p id="resIdeal">...</p>
+                        </div>
+
+                        <div class="card insight-card next">
+                            <div class="insight-header">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#95a5a6" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                Next Likely Question
+                            </div>
+                            <p id="resNextQ" style="font-style: italic; color: #95a5a6;">...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <custom-footer></custom-footer>
+    <script>
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            document.getElementById('analysisForm').reset();
+            document.getElementById('resultsPanel').classList.remove('visible');
+            document.getElementById('emptyState').style.display = 'flex';
+            document.getElementById('errorMessage').style.display = 'none';
+        });
+
+        document.getElementById('analysisForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const jobRole = document.getElementById('jobRole').value;
+            const experienceLevel = document.getElementById('experienceLevel').value;
+            const industry = document.getElementById('industry').value;
+            const interviewQuestion = document.getElementById('interviewQuestion').value;
+            const candidateAnswer = document.getElementById('candidateAnswer').value;
+
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const resultsPanel = document.getElementById('resultsPanel');
+            const emptyState = document.getElementById('emptyState');
+            const errorMessage = document.getElementById('errorMessage');
+
+            // Reset UI
+            errorMessage.style.display = 'none';
+            emptyState.style.display = 'none';
+            resultsPanel.classList.remove('visible');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Processing...';
+            loadingSpinner.style.display = 'block';
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ jobRole, experienceLevel, industry, interviewQuestion, candidateAnswer })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Analysis request failed.');
+                }
+
+                const data = await response.json();
+                
+                // Populate data
+                document.getElementById('resCommScore').textContent = data.CommunicationScore;
+                document.getElementById('resConfScore').textContent = data.ConfidenceScore;
+                document.getElementById('resIntent').textContent = data.InterviewerIntent;
+                document.getElementById('resTechnical').textContent = data.TechnicalClarity;
+                
+                const weaknessesContainer = document.getElementById('resWeaknesses');
+                weaknessesContainer.innerHTML = '';
+                if(data.Weaknesses && data.Weaknesses.length > 0) {
+                    data.Weaknesses.forEach(w => {
+                        const span = document.createElement('span');
+                        span.className = 'badge';
+                        span.textContent = w;
+                        weaknessesContainer.appendChild(span);
+                    });
+                } else {
+                    weaknessesContainer.innerHTML = '<span class="badge" style="color: #2ecc71; background: rgba(46, 204, 113, 0.1); border-color: rgba(46, 204, 113, 0.2);">None detected</span>';
+                }
+
+                document.getElementById('resImprovement').textContent = data.SuggestedImprovement;
+                document.getElementById('resIdeal').textContent = data.ImprovedAnswer;
+                document.getElementById('resNextQ').textContent = data.NextLikelyQuestion;
+
+                // Show results
+                loadingSpinner.style.display = 'none';
+                resultsPanel.classList.add('visible');
+                
+                // Smooth scroll to results on mobile
+                if(window.innerWidth <= 992) {
+                    resultsPanel.scrollIntoView({ behavior: 'smooth' });
+                }
+
+            } catch (error) {
+                console.error(error);
+                errorMessage.textContent = 'An error occurred while analyzing the response. Please try again later.';
+                errorMessage.style.display = 'block';
+                loadingSpinner.style.display = 'none';
+                emptyState.style.display = 'flex';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Initialize Analysis';
+            }
+        });
+    </script>
+</body>
+</html>
